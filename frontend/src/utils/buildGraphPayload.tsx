@@ -41,7 +41,7 @@ export function buildGraphPayload(nodes: Node[], edges: Edge[]) {
       if (n.type === 'AudioInput')  return { ...base, type: 'AudioInput', inputPin: d.inputPin };
       if (n.type === 'AudioOutput') return { ...base, type: 'AudioOutput', inputPin: d.outputPin };
       if (n.type === 'Gain')   return { ...base, type: 'Gain',   parameter: { gain: Number(d.gain) }, Potis };
-      if (n.type === 'Filter') return { ...base, type: 'Filter', parameter: { frequency: Number(d.frequency) }, Potis };
+      if (n.type === 'Filter') return { ...base, type: 'Filter', parameter: { Frequency: Number(d.frequency), Resonance: Number(d.resonance) }, Potis };
       if (n.type === 'Delay')  return { ...base, type: 'Delay',  parameter: { delayTime: Number(d.delayTime) }, Potis };
       if (n.type === 'Reverb') return { ...base, type: 'Reverb', parameter: { roomSize: Number(d.roomSize) }, Potis };
     });
