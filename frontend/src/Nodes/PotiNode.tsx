@@ -16,7 +16,12 @@ export default function PotitNode({ data }: { data: PotiNodeData }) {
         <div className="node__info">{data.id}</div>
         <div className="node__info">Pin: {data.inputPin}</div>
       </div>
-      <Handle type="source" position={Position.Top} id="PotiConnector" isValidConnection={(c) => c.targetHandle === 'PotiAdapter'} />
+      <Handle
+        type="source"
+        position={Position.Top}
+        id="PotiConnector"
+        isValidConnection={(c) => c.targetHandle?.startsWith('PotiAdapter_') ?? false}
+      />
     </div>
   );
 }

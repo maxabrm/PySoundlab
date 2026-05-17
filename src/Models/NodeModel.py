@@ -11,5 +11,5 @@ class NodeModel(BaseModel):
     id: str
     type: str
     inputPin: Optional[str] = None
-    Poti: Optional[PotiModel] = None
-    parameter: Optional[float] = None
+    Potis: Optional[dict[str, PotiModel]] = None
+    parameter: Optional[dict[str, float]] = None

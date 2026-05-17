@@ -33,18 +33,25 @@ class Filter(node.Node):
 
     def getNodeInitCode(self):
         return f"{self.teensyAudioClass} {self.id};\n"
-
+    # toDo: Filter für Multiple parameter anpassen
     def getNodeSetupCode(self):
-        return f"{self.id}.frequency(0);\n"
-
+        code += f"{self.id}.frequency(0);\n"
+        code += f"{self.id}.resonance(0);\n"
+        return code
+    # toDo: Filter für Multiple parameter anpassen
     def getNodeLoopCode(self):
         if self.hasPoti():
-            return f"{self.id}.frequency({self.parameter}*({self.Poti.id}.getValue()*{self.Poti.id}_divider));\n"
+            if self.Potis.get("Frequency"):
+                poit = self.Potis.get("Frequency")
+                return f"{self.id}.frequency({self.parameter}*({poit.id}.getValue()*{poit.id}_divider));\n"
+            if self.Potis.get("Resonance"):
+                poit = self.Potis.get("Resonance")
+                return f"{self.id}.resonance({self.parameter}*({poit.id}.getValue()*{poit.id}_divider));\n"       
         else:
             return f"{self.id}.frequency({self.parameter});\n"
     
 
-
+#Implementieren benötigt multiple Connectors -> Graph Sort anpassen
 class Delay(node.Node):
 
     def __init__(self, id: str, parameter: Optional[float], Poti: Optional[node.Poti]) -> None:
@@ -68,9 +75,10 @@ class Reverb(node.Node):
     def getNodeInitCode(self):
         return f"{self.teensyAudioClass} {self.id};\n"
 
+    # toDo: Reverb für Multiple parameter anpassen
     def getNodeSetupCode(self):
        return f"{self.id}.roomsize({0});\n"
-
+    # toDo: Reverb Loop Code für Multiple parameter anpassen
     def getNodeLoopCode(self):
         if self.hasPoti():
             return f"{self.id}.roomsize({self.parameter}*({self.Poti.id}.getValue()*{self.Poti.id}_divider));\n"

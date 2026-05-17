@@ -46,7 +46,7 @@ class Node:
         else:
             return False
         
-    def getPoti(self) -> List:
+    def getPoti(self) -> dict[str, Poti]:
         return self.Potis
 
     def getID(self) -> str:

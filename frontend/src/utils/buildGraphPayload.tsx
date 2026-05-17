@@ -2,19 +2,33 @@ import type { Node, Edge } from '@xyflow/react';
 
 export function buildGraphPayload(nodes: Node[], edges: Edge[]) {
   type NodeData = Record<string, unknown>;
-
-  // Node zu Poti ermitteln
-  const potiByTarget: Record<string, Node> = {};
-  const potiEdgeIds = new Set<string>();
+  type PotiEntry = { id: string; inputPin: unknown; resistance: number; maxValue: number };
 
   const potiNodes = new Set(nodes.filter((n) => n.type === 'Poti').map((n) => n.id));
+
+  // potisByTarget[targetNodeId][paramKey] = potiNode
+  const potisByTarget: Record<string, Record<string, Node>> = {};
+  const potiEdgeIds = new Set<string>();
 
   for (const edge of edges) {
     if (potiNodes.has(edge.source)) {
       const potiNode = nodes.find((n) => n.id === edge.source)!;
-      potiByTarget[edge.target] = potiNode;
+      const paramKey = edge.targetHandle?.replace('PotiAdapter_', '') ?? '';
+      if (!potisByTarget[edge.target]) potisByTarget[edge.target] = {};
+      potisByTarget[edge.target][paramKey] = potiNode;
       potiEdgeIds.add(edge.id);
     }
+  }
+
+  function buildPotisField(nodeId: string): Record<string, PotiEntry> | undefined {
+    const potisForNode = potisByTarget[nodeId];
+    if (!potisForNode) return undefined;
+    return Object.fromEntries(
+      Object.entries(potisForNode).map(([key, potiNode]) => {
+        const pd = potiNode.data as NodeData;
+        return [key, { id: potiNode.id, inputPin: pd.inputPin, resistance: Number(pd.resistance), maxValue: Number(pd.maxValue) }];
+      })
+    );
   }
 
   const mappedNodes = nodes
@@ -22,25 +36,16 @@ export function buildGraphPayload(nodes: Node[], edges: Edge[]) {
     .map((n) => {
       const d = n.data as NodeData;
       const base = { id: n.id };
+      const Potis = buildPotisField(n.id);
 
-      // Poti in Node einbinden
-      const poti = potiByTarget[n.id];
-      const potiField = poti
-        ? (() => {
-            const pd = poti.data as NodeData;
-            return { id: poti.id, inputPin: pd.inputPin, resistance: Number(pd.resistance), maxValue: Number(pd.maxValue) };
-          })()
-        : undefined;
-
-      if (n.type === 'AudioInput') return { ...base, type: 'AudioInput', inputPin: d.inputPin, Poti: potiField };
-      if (n.type === 'AudioOutput') return { ...base, type: 'AudioOutput', inputPin: d.outputPin, Poti: potiField };
-      if (n.type === 'Gain') return { ...base, type: 'Gain', parameter: Number(d.gain), Poti: potiField };
-      if (n.type === 'Filter') return { ...base, type: 'Filter', parameter: Number(d.frequency), Poti: potiField };
-      if (n.type === 'Delay') return { ...base, type: 'Delay', parameter: Number(d.delayTime), Poti: potiField };
-      if (n.type === 'Reverb') return { ...base, type: 'Reverb', parameter: Number(d.roomSize), Poti: potiField };
+      if (n.type === 'AudioInput')  return { ...base, type: 'AudioInput', inputPin: d.inputPin };
+      if (n.type === 'AudioOutput') return { ...base, type: 'AudioOutput', inputPin: d.outputPin };
+      if (n.type === 'Gain')   return { ...base, type: 'Gain',   parameter: { gain: Number(d.gain) }, Potis };
+      if (n.type === 'Filter') return { ...base, type: 'Filter', parameter: { frequency: Number(d.frequency) }, Potis };
+      if (n.type === 'Delay')  return { ...base, type: 'Delay',  parameter: { delayTime: Number(d.delayTime) }, Potis };
+      if (n.type === 'Reverb') return { ...base, type: 'Reverb', parameter: { roomSize: Number(d.roomSize) }, Potis };
     });
 
-  // Connections ermitteln ohne Poti Connections
   const connections = edges
     .filter((e) => !potiEdgeIds.has(e.id))
     .map((e, i) => ({ id: i, node1_id: e.source, node2_id: e.target }));
