@@ -33,18 +33,37 @@ class Filter(node.Node):
 
     def getNodeInitCode(self):
         return f"{self.teensyAudioClass} {self.id};\n"
-
+    # toDo: Filter für Multiple parameter anpassen
     def getNodeSetupCode(self):
-        return f"{self.id}.frequency(0);\n"
-
+        code = f"{self.id}.frequency(0);\n"
+        code += f"{self.id}.resonance(0);\n"
+        return code
+    # toDo: Filter für Multiple parameter anpassen
     def getNodeLoopCode(self):
-        if self.hasPoti():
-            return f"{self.id}.frequency({self.parameter}*({self.Poti.id}.getValue()*{self.Poti.id}_divider));\n"
+        code = ""
+        freq = 0
+        res  = 0
+
+        if self.parameter.get('Frequenzy'):
+            freq = self.parameter.get('Frequency', 0)
+        if self.parameter.get('Resonance'):  
+            res  = self.parameter.get('Resonance', 0) if self.parameter else 0
+
+        if self.hasPoti() and self.Potis.get('Frequency'):
+            poit = self.Potis.get('Frequency')
+            code += f"{self.id}.frequency({freq}*({poit.id}.getValue()*{poit.id}_divider));\n"
         else:
-            return f"{self.id}.frequency({self.parameter});\n"
-    
+            code += f"{self.id}.frequency({freq});\n"
 
+        if self.hasPoti() and self.Potis.get('Resonance'):
+            poit = self.Potis.get('Resonance')
+            code += f"{self.id}.resonance({res}*({poit.id}.getValue()*{poit.id}_divider));\n"
+        else:
+            code += f"{self.id}.resonance({res});\n"
+            
+        return code
 
+#Implementieren benötigt multiple Connectors -> Graph Sort anpassen
 class Delay(node.Node):
 
     def __init__(self, id: str, parameter: Optional[float], Poti: Optional[node.Poti]) -> None:
@@ -68,9 +87,10 @@ class Reverb(node.Node):
     def getNodeInitCode(self):
         return f"{self.teensyAudioClass} {self.id};\n"
 
+    # toDo: Reverb für Multiple parameter anpassen
     def getNodeSetupCode(self):
        return f"{self.id}.roomsize({0});\n"
-
+    # toDo: Reverb Loop Code für Multiple parameter anpassen
     def getNodeLoopCode(self):
         if self.hasPoti():
             return f"{self.id}.roomsize({self.parameter}*({self.Poti.id}.getValue()*{self.Poti.id}_divider));\n"

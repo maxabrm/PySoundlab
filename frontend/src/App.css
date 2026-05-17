@@ -190,3 +190,15 @@ button:hover {
   font-size: 11px;
   margin-top: 2px;
 }
+
+.node__poti-row {
+  display: flex;
+  justify-content: space-around;
+  padding: 4px 10px 6px;
+  border-top: 1px solid #2a2a2a;
+}
+
+.node__poti-label {
+  color: #f59e0b;
+  font-size: 10px;
+}

@@ -14,10 +14,13 @@ class NodeMapper:
         return decorator
 
     @classmethod
-    def mapPoti(cls, potiModel: Optional[PotiModel]) -> Optional[Poti]:
-        if potiModel is None:
+    def mapPotis(cls, potisModel: Optional[dict]) -> Optional[dict]:
+        if potisModel is None:
             return None
-        return Poti(potiModel.id, potiModel.inputPin, potiModel.resistance, potiModel.maxValue)
+        return {
+            key: Poti(p.id, p.inputPin, p.resistance, p.maxValue)
+            for key, p in potisModel.items()
+        }
 
     @classmethod
     def createNode(cls, nodeModel: NodeModel) -> Node:

@@ -9,7 +9,7 @@ import DelayNode from './Nodes/DelayNode';
 import FilterNode from './Nodes/FilterNode';
 import GainNode from './Nodes/GainNode';
 import ReverbNode from './Nodes/ReverbNode';
-import { useState } from 'react';
+import { useState }  from 'react';
 import { buildGraphPayload } from './utils/buildGraphPayload';
 
 const nodeTypes = {
@@ -71,7 +71,7 @@ export default function App() {
     AudioInput:  { inputPin: 'A0' },
     AudioOutput: { outputPin: 'A1' },
     Poti:        { inputPin: 'A0', resistance: 10000, maxValue: 1023 },
-    Filter:      { frequency: 1000 },
+    Filter:      { frequency: 1000, resonance: 0.5 },
     Gain:        { gain: 1.0 },
     Reverb:      { roomSize: 50 },
     Delay:       { delayTime: 100 },

@@ -16,7 +16,8 @@ export default function GainNode({ data }: { data: GainNodeData }) {
       </div>
       <Handle type="target" position={Position.Left} />
       <Handle type="source" position={Position.Right} />
-      <Handle type="target" id="PotiAdapter" position={Position.Bottom} isValidConnection={(c) => c.sourceHandle === 'PotiConnector'} />
+      <Handle type="target" id="PotiAdapter_gain" position={Position.Bottom}
+        isValidConnection={(c) => c.sourceHandle === 'PotiConnector'} />
     </div>
   );
 }
