@@ -68,13 +68,13 @@ class Filter(node.Node):
 
         if self.hasPoti() and self.Potis.get('Frequency'):
             poit = self.Potis.get('Frequency')
-            code += f"{self.id}.frequency({freq}*({poit.id}.getValue()*{poit.id}_divider));\n"
+            code += f"{self.id}.frequency(({poit.id}.getValue()*{poit.id}_divider));\n"
         else:
             code += f"{self.id}.frequency({freq});\n"
 
         if self.hasPoti() and self.Potis.get('Resonance'):
             poit = self.Potis.get('Resonance')
-            code += f"{self.id}.resonance({res}*({poit.id}.getValue()*{poit.id}_divider));\n"
+            code += f"{self.id}.resonance(({poit.id}.getValue()*{poit.id}_divider));\n"
         else:
             code += f"{self.id}.resonance({res});\n"
 
