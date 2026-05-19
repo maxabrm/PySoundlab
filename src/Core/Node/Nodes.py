@@ -23,7 +23,7 @@ class Gain(node.Node):
         drive = self.parameter.get('Gain', 1.0)
         code = f"for (int i = 0; i < 9; i++) {{\n"
         code += f"  float x = (i / 8.0) * 2.0 - 1.0;\n"
-        code += f"  {self.id}_shape[i] = (2.0 / M_PI) * atan({drive} * x);\n"
+        code += f"  {self.id}_shape[i] = (2.0 / M_PI) * atanf({drive} * x);\n"
         code += f"}}\n"
         code += f"{self.id}.shape({self.id}_shape, 9);\n"
         return code
@@ -36,13 +36,13 @@ class Gain(node.Node):
             code += f"float {self.id}_drive = 1.0 + ({poti.id}.getValue() * {poti.id}_divider) * 9.0;\n"
             code += f"for (int i = 0; i < 9; i++) {{\n"
             code += f"  float x = (i / 8.0) * 2.0 - 1.0;\n"
-            code += f"  {self.id}_shape[i] = (2.0 / M_PI) * atan({self.id}_drive * x);\n"
+            code += f"  {self.id}_shape[i] = (2.0 / M_PI) * atanf({self.id}_drive * x);\n"
             code += f"}}\n"
             code += f"{self.id}.shape({self.id}_shape, 9);\n"
         else:
             code += f"for (int i = 0; i < 9; i++) {{\n"
             code += f"  float x = (i / 8.0) * 2.0 - 1.0;\n"
-            code += f"  {self.id}_shape[i] = (2.0 / M_PI) * atan({drive} * x);\n"
+            code += f"  {self.id}_shape[i] = (2.0 / M_PI) * atanf({drive} * x);\n"
             code += f"}}\n"
             code += f"{self.id}.shape({self.id}_shape, 9);\n"
         return code
@@ -80,20 +80,30 @@ class Filter(node.Node):
 
         return code
 
-#Implementieren benötigt multiple Connectors -> Graph Sort anpassen
 class Delay(node.Node):
 
     def __init__(self, id: str, parameter: Optional[dict], Poti: Optional[dict]) -> None:
-        super().__init__(id, "AudioDelay", parameter, "Delay Time", Poti)
+        super().__init__(id, "AudioEffectDelay", parameter, "DelayTime", Poti)
 
     def getNodeInitCode(self):
-        return super().getNodeInitCode()
+        return f"{self.teensyAudioClass} {self.id};\n"
 
     def getNodeSetupCode(self):
-        return super().getNodeSetupCode()
+        delay_time = self.parameter.get('DelayTime', 0) if self.parameter else 0
+        max_delay  = self.parameter.get('MaxDelayTime', delay_time) if self.parameter else delay_time
+        blocks_needed = max(int(max_delay / 2.9) + 10, 16)
+        code = f"AudioMemory({blocks_needed});\n"
+        code += f"{self.id}.delay(0, {delay_time});\n"
+        return code
 
     def getNodeLoopCode(self):
-        return super().getNodeLoopCode()
+        delay_time = self.parameter.get('DelayTime', 0) if self.parameter else 0
+        max_delay  = self.parameter.get('MaxDelayTime', delay_time)
+        if self.hasPoti() and self.Potis.get('DelayTime'):
+            poti = self.Potis.get('DelayTime')
+            return f"{self.id}.delay(0, {poti.id}.getValue() * {poti.id}_divider * {max_delay});\n"
+        else:
+            return f"{self.id}.delay(0, {delay_time});\n"
 
 
 class Reverb(node.Node):
@@ -114,17 +124,17 @@ class Reverb(node.Node):
     def getNodeLoopCode(self):
         code = ''
         damp = self.parameter.get('Damping', 0)
-        room = self.parameter.get('Roomsize', 0) 
+        room = self.parameter.get('RoomSize', 0)
 
-        if self.hasPoti() and self.Potis.get('Roomsize'):
-            poit = self.Potis.get('Roomsize')
-            code += f"{self.id}.roomsize({poit.id}.getValue()*{poit.id}_divider));\n"
+        if self.hasPoti() and self.Potis.get('RoomSize'):
+            poit = self.Potis.get('RoomSize')
+            code += f"{self.id}.roomsize({poit.id}.getValue()*{poit.id}_divider);\n"
         else:
             code += f"{self.id}.roomsize({room});\n"
-        
+
         if self.hasPoti() and self.Potis.get('Damping'):
             poit = self.Potis.get('Damping')
-            code += f"{self.id}.damping({poit.id}.getValue()*{poit.id}_divider));\n"
+            code += f"{self.id}.damping({poit.id}.getValue()*{poit.id}_divider);\n"
         else:
             code += f"{self.id}.damping({damp});\n"
         return code

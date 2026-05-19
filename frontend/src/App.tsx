@@ -73,8 +73,8 @@ export default function App() {
     Poti:        { inputPin: 'A0', resistance: 10000, maxValue: 1023 },
     Filter:      { frequency: 1000, resonance: 0.5 },
     Gain:        { gain: 1.0 },
-    Reverb:      { roomSize: 50 },
-    Delay:       { delayTime: 100 },
+    Reverb:      { roomSize: 0.5, damping: 0.5 },
+    Delay:       { delayTime: 100, maxDelayTime: 500 },
   };
 
   function addNode(type: string) {
