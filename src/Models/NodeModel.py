@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, Union
 
 class PotiModel(BaseModel):
     id: str
@@ -12,4 +12,4 @@ class NodeModel(BaseModel):
     type: str
     inputPin: Optional[str] = None
     Potis: Optional[dict[str, PotiModel]] = None
-    parameter: Optional[dict[str, float]] = None
+    parameter: Optional[dict[str, Union[float, str]]] = None

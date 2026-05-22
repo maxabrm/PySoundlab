@@ -9,6 +9,7 @@ import DelayNode from './Nodes/DelayNode';
 import FilterNode from './Nodes/FilterNode';
 import GainNode from './Nodes/GainNode';
 import ReverbNode from './Nodes/ReverbNode';
+import NoiseGateNode from './Nodes/NoiseGateNode';
 import { useState }  from 'react';
 import { buildGraphPayload } from './utils/buildGraphPayload';
 
@@ -20,6 +21,7 @@ const nodeTypes = {
   Filter: FilterNode,
   Gain: GainNode,
   Reverb: ReverbNode,
+  NoiseGate: NoiseGateNode,
 };
 
 export default function App() {
@@ -67,14 +69,21 @@ export default function App() {
     setSelectedNode(node);
   }
 
+  const selectInputs: Record<string, Record<string, string[]>> = {
+    AudioInput: {
+      inputSelect: ['AUDIO_INPUT_LINEIN', 'AUDIO_INPUT_MIC'],
+    },
+  };
+
   const defaultData: Record<string, Record<string, unknown>> = {
-    AudioInput:  { inputPin: 'A0' },
-    AudioOutput: { outputPin: 'A1' },
+    AudioInput:  { inputPin: 'A0', lineInLevel: 10, inputSelect: 'AUDIO_INPUT_LINEIN' },
+    AudioOutput: { outputPin: 'A1', volume: 0.8 },
     Poti:        { inputPin: 'A0', resistance: 10000, maxValue: 1023 },
     Filter:      { frequency: 1000, resonance: 0.5 },
     Gain:        { gain: 1.0 },
     Reverb:      { roomSize: 0.5, damping: 0.5 },
     Delay:       { delayTime: 100, maxDelayTime: 500 },
+    NoiseGate:   { threshold: -50, attack: 0.03, release: 0.3, hysteresis: 6.0 },
   };
 
   function addNode(type: string) {
@@ -109,6 +118,7 @@ export default function App() {
         <button onClick={() => addNode('Filter')}>+ Filter</button>
         <button onClick={() => addNode('Gain')}>+ Gain</button>
         <button onClick={() => addNode('Reverb')}>+ Reverb</button>
+        <button onClick={() => addNode('NoiseGate')}>+ Noise Gate</button>
       </div>
 
       <div className="canvas">
@@ -122,25 +132,39 @@ export default function App() {
           nodeTypes={nodeTypes}
         />
       </div>
-
+// In den NodeTypen müssen noch Ranges, Pflichtfelder etc hinterlegt werden
       <div className="right-panel">
-
         <div className="node-editor">
           <h3 className="panel-title">Node Editor</h3>
           {selectedNode ? (
             <div className="node-editor__fields">
               <p className="node-editor__type">{selectedNode.type}</p>
-              {Object.entries(selectedNode.data).map(([key, value]) => (
-                <div key={key} className="node-editor__field">
-                  <label className="node-editor__label">{key}</label>
-                  <input
-                    className="node-editor__input"
-                    type={typeof value === 'number' ? 'number' : 'text'}
-                    value={value as string}
-                    onChange={(e) => updateNodeData(key, e.target.value)}
-                  />
-                </div>
-              ))}
+              {Object.entries(selectedNode.data).map(([key, value]) => {
+                const options = selectInputs[selectedNode.type!]?.[key];
+                return (
+                  <div key={key} className="node-editor__field">
+                    <label className="node-editor__label">{key}</label>
+                    {options ? (
+                      <select
+                        className="node-editor__input"
+                        value={value as string}
+                        onChange={(e) => updateNodeData(key, e.target.value)}
+                      >
+                        {options.map((opt) => (
+                          <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        className="node-editor__input"
+                        type={typeof value === 'number' ? 'number' : 'text'}
+                        value={value as string}
+                        onChange={(e) => updateNodeData(key, e.target.value)}
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <p className="node-editor__empty">Keine Node ausgewählt</p>

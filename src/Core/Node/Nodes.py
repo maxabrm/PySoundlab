@@ -4,12 +4,36 @@ from typing import Optional
 #ToDo Nodes ausarbeiten
 
 class AudioInput(node.Node):
-    def __init__(self, id: str) -> None:
-        super().__init__(id, "AudioInputI2S", None, None, None)
+    def __init__(self, id: str, parameter: Optional[dict] = None) -> None:
+        super().__init__(id, "AudioInputI2S", parameter, None, None)
+
+    def getNodeInitCode(self):
+        return f"AudioControlSGTL5000 sgtl5000;\n{self.teensyAudioClass} {self.id};\n"
+
+    def getNodeSetupCode(self):
+        level        = self.parameter.get('LineInLevel', 10)
+        input_select = self.parameter.get('InputSelect', 'AUDIO_INPUT_LINEIN')
+        code  = "sgtl5000.enable();\n"
+        code += f"sgtl5000.inputSelect({input_select});\n"
+        code += f"sgtl5000.lineInLevel({level});\n"
+        return code
+
+    def getNodeLoopCode(self):
+        return ""
 
 class AudioOutput(node.Node):
-    def __init__(self, id: str) -> None:
-        super().__init__(id, "AudioOutputI2S", None, None, None)
+    def __init__(self, id: str, parameter: Optional[dict] = None) -> None:
+        super().__init__(id, "AudioOutputI2S", parameter, None, None)
+
+    def getNodeInitCode(self):
+        return f"{self.teensyAudioClass} {self.id};\n"
+
+    def getNodeSetupCode(self):
+        volume = self.parameter.get('Volume', 0.8)
+        return f"sgtl5000.volume({volume});\n"
+
+    def getNodeLoopCode(self):
+        return ""
 
 class Gain(node.Node):
 
@@ -63,8 +87,8 @@ class Filter(node.Node):
     # toDo: Filter für Multiple parameter anpassen
     def getNodeLoopCode(self):
         code = ""
-        freq = freq = self.parameter.get('Frequency', 0)
-        res  = res  = self.parameter.get('Resonance', 0)
+        freq =  self.parameter.get('Frequency', 0)
+        res  = self.parameter.get('Resonance', 0)
 
         if self.hasPoti() and self.Potis.get('Frequency'):
             poit = self.Potis.get('Frequency')
@@ -89,15 +113,15 @@ class Delay(node.Node):
         return f"{self.teensyAudioClass} {self.id};\n"
 
     def getNodeSetupCode(self):
-        delay_time = self.parameter.get('DelayTime', 0) if self.parameter else 0
-        max_delay  = self.parameter.get('MaxDelayTime', delay_time) if self.parameter else delay_time
+        delay_time = self.parameter.get('DelayTime', 0)
+        max_delay  = self.parameter.get('MaxDelayTime', delay_time) 
         blocks_needed = max(int(max_delay / 2.9) + 10, 16)
         code = f"AudioMemory({blocks_needed});\n"
         code += f"{self.id}.delay(0, {delay_time});\n"
         return code
 
     def getNodeLoopCode(self):
-        delay_time = self.parameter.get('DelayTime', 0) if self.parameter else 0
+        delay_time = self.parameter.get('DelayTime', 0)
         max_delay  = self.parameter.get('MaxDelayTime', delay_time)
         if self.hasPoti() and self.Potis.get('DelayTime'):
             poti = self.Potis.get('DelayTime')
@@ -140,6 +164,32 @@ class Reverb(node.Node):
         return code
     
 
+class NoiseGate(node.Node):
 
+    def __init__(self, id: str, parameter: Optional[dict], Poti: Optional[dict]) -> None:
+        super().__init__(id, "AudioEffectDynamics", parameter, "NoiseGate", Poti)
+
+    def getNodeInitCode(self):
+        return f"AudioEffectDynamics {self.id};\n"
+
+    def getNodeSetupCode(self):
+        threshold  = self.parameter.get('Threshold', -50.0) if self.parameter else -50.0
+        attack     = self.parameter.get('Attack', 0.03) if self.parameter else 0.03
+        release    = self.parameter.get('Release', 0.3) if self.parameter else 0.3
+        hysteresis = self.parameter.get('Hysteresis', 6.0) if self.parameter else 6.0
+        return f"{self.id}.gate({threshold}, {attack}, {release}, {hysteresis});\n"
+
+    def getNodeLoopCode(self):
+        threshold  = self.parameter.get('Threshold', -50.0) if self.parameter else -50.0
+        attack     = self.parameter.get('Attack', 0.03) if self.parameter else 0.03
+        release    = self.parameter.get('Release', 0.3) if self.parameter else 0.3
+        hysteresis = self.parameter.get('Hysteresis', 6.0) if self.parameter else 6.0
+        if self.hasPoti() and self.Potis.get('Threshold'):
+            poti = self.Potis.get('Threshold')
+            return f"{self.id}.gate(({poti.id}.getValue() * {poti.id}_divider * 110.0) - 110.0, {attack}, {release}, {hysteresis});\n"
+        else:
+            return f"{self.id}.gate({threshold}, {attack}, {release}, {hysteresis});\n"
+
+# Next up: Compressor, Mixer (Parralele Node Stränge nötig), PitchShifter, Chorus, Flanger
 
 

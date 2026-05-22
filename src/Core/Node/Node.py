@@ -28,11 +28,11 @@ class Node:
 
     id: str
     teensyAudioClass: str
-    parameter: Optional[dict[str, float]] = None
+    parameter: Optional[dict] = None
     parameterTitle: str
     Potis: Optional[dict[str, Poti]] = None
 
-    def __init__(self, id: str, teensyAudioClass: str, parameter: float, parameterTitle: str, Poti: Optional[dict[str, Poti]] = None) -> None:
+    def __init__(self, id: str, teensyAudioClass: str, parameter: Optional[dict], parameterTitle: str, Poti: Optional[dict[str, Poti]] = None) -> None:
         self.id = id
         self.teensyAudioClass = teensyAudioClass
         self.parameter = parameter

@@ -67,7 +67,7 @@ class Graph:
         return True
 
     def hasPoti(self, node) -> bool:
-        if node.Poti is not None:
+        if node.Potis is not None:
             return True
         else:
             return False

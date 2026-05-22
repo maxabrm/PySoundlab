@@ -38,13 +38,14 @@ export function buildGraphPayload(nodes: Node[], edges: Edge[]) {
       const base = { id: n.id };
       const Potis = buildPotisField(n.id);
 
-      if (n.type === 'AudioInput')  return { ...base, type: 'AudioInput', inputPin: d.inputPin };
-      if (n.type === 'AudioOutput') return { ...base, type: 'AudioOutput', inputPin: d.outputPin };
+      if (n.type === 'AudioInput')  return { ...base, type: 'AudioInput', inputPin: d.inputPin, parameter: { LineInLevel: Number(d.lineInLevel), InputSelect: String(d.inputSelect) } };
+      if (n.type === 'AudioOutput') return { ...base, type: 'AudioOutput', inputPin: d.outputPin, parameter: { Volume: Number(d.volume) } };
       if (n.type === 'Gain')   return { ...base, type: 'Gain',   parameter: { Gain: Number(d.gain) }, Potis };
       if (n.type === 'Filter') return { ...base, type: 'Filter', parameter: { Frequency: Number(d.frequency), Resonance: Number(d.resonance) }, Potis };
       if (n.type === 'Delay')  return { ...base, type: 'Delay',  parameter: { DelayTime: Number(d.delayTime), MaxDelayTime: Number(d.maxDelayTime) }, Potis };
       if (n.type === 'Reverb') return { ...base, type: 'Reverb', parameter: { RoomSize: Number(d.roomSize), Damping: Number(d.damping) }, Potis };
-    });
+      if (n.type === 'NoiseGate') return { ...base, type: 'NoiseGate', parameter: { Threshold: Number(d.threshold), Attack: Number(d.attack), Release: Number(d.release), Hysteresis: Number(d.hysteresis) }, Potis };
+    }).filter(Boolean);
 
   const connections = edges
     .filter((e) => !potiEdgeIds.has(e.id))

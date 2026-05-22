@@ -20,11 +20,14 @@ class CodeGenerator:
         hasPoti = any(node.hasPoti() for node in self.audioGraph.nodes)
         if hasPoti:
             self.code += "#include <ResponsiveAnalogRead.h>\n"  # Poti Werte auslesen
-        self.code += "#include <Audio.h>\n" 
+        self.code += "#include <Audio.h>\n"
         self.code += "#include <Wire.h>\n"
-        self.code += "#include <SPI.h>\n"   
+        self.code += "#include <SPI.h>\n"
         self.code += "#include <SD.h>\n"
-        self.code += "#include <SerialFlash.h>\n\n"
+        self.code += "#include <SerialFlash.h>\n"
+        if any(isinstance(node, nodes.NoiseGate) for node in self.audioGraph.nodes):
+            self.code += "#include <AudioEffectDynamics.h>\n"
+        self.code += "\n"
 
         # self.code += "const float Divider = 1.0/1023.0;\n\n" #Konstante für die Umrechnung der Poti Werte wird nun pro Poti ermittelt 
 

@@ -4,4 +4,4 @@ from Core.Node.Nodes import AudioInput
 
 @NodeMapper.registerNode("AudioInput")
 def create_audio_input_node(nodeModel: NodeModel) -> AudioInput:
-    return AudioInput(nodeModel.id)
+    return AudioInput(nodeModel.id, nodeModel.parameter)
