@@ -5,15 +5,19 @@ from typing import List
 class Connection:
     id: int
     node1: node.Node
-    node2: node.Node    
+    node2: node.Node
+    source_channel: int
+    dest_channel: int
 
-    def __init__(self, id: int, node1: node.Node, node2: node.Node) -> None:
+    def __init__(self, id: int, node1: node.Node, node2: node.Node, source_channel: int = 0, dest_channel: int = 0) -> None:
         self.id = id
         self.node1 = node1
         self.node2 = node2
-    
+        self.source_channel = source_channel
+        self.dest_channel = dest_channel
+
     def getConnectionCode(self) -> str:
-        return f"AudioConnection patch_{self.id}({self.node1.id}, 0, {self.node2.id}, 0);\n"
+        return f"AudioConnection patch_{self.id}({self.node1.id}, {self.source_channel}, {self.node2.id}, {self.dest_channel});\n"
 
 class Graph:
     #variables
@@ -26,8 +30,8 @@ class Graph:
         self.connections = []
 
 
-    def addConnection(self, node1, node2):
-        connection = Connection(len(self.connections)+1, node1, node2)
+    def addConnection(self, node1, node2, source_channel: int = 0, dest_channel: int = 0):
+        connection = Connection(len(self.connections)+1, node1, node2, source_channel, dest_channel)
         self.connections.append(connection)
 
     def removeConnection(self, node1, node2):
@@ -80,26 +84,39 @@ class Graph:
             code += f"AudioConnection patch_{i}({current_node.id}, 0, {next_node.id}, 0);\n"
         return code
     
+    def getTotalAudioMemory(self) -> int:
+        return max(sum(node.getAudioMemoryBlocks() for node in self.nodes), 12)
+
     def sortByConnections(self):
-        CountInConnections = {n: 0 for n in self.nodes}
-        nextNodes= {n: None for n in self.nodes}
+        from collections import deque
+
+        in_degree = {n: 0 for n in self.nodes}
+        successors: dict = {n: [] for n in self.nodes}
 
         for conn in self.connections:
-            nextNodes[conn.node1] = conn.node2
-            CountInConnections[conn.node2] += 1
+            successors[conn.node1].append(conn.node2)
+            in_degree[conn.node2] += 1
+
+        # AudioInput bekommt Priorität, AudioOutput landet automatisch zuletzt
+        def start_priority(n):
+            return 0 if isinstance(n, nodes.AudioInput) else 1
+
+        queue = deque(sorted(
+            [n for n in self.nodes if in_degree[n] == 0],
+            key=start_priority
+        ))
 
         sorted_nodes = []
-        iterationNode = next((n for n in self.nodes if CountInConnections[n] == 0), None)
-        if iterationNode is None:
-            return
+        while queue:
+            current = queue.popleft()
+            sorted_nodes.append(current)
+            for successor in successors[current]:
+                in_degree[successor] -= 1
+                if in_degree[successor] == 0:
+                    queue.append(successor)
 
-        sorted_nodes.append(iterationNode)
-
-        while nextNodes[iterationNode]:
-            iterationNode = nextNodes[iterationNode]
-            sorted_nodes.append(iterationNode)
-
-        self.nodes = sorted_nodes
+        if len(sorted_nodes) == len(self.nodes):
+            self.nodes = sorted_nodes
 
 
         

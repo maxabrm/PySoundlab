@@ -25,8 +25,10 @@ class CodeGenerator:
         self.code += "#include <SPI.h>\n"
         self.code += "#include <SD.h>\n"
         self.code += "#include <SerialFlash.h>\n"
-        if any(isinstance(node, nodes.NoiseGate) for node in self.audioGraph.nodes):
+        if any(isinstance(node, (nodes.NoiseGate, nodes.Compressor)) for node in self.audioGraph.nodes):
             self.code += "#include <AudioEffectDynamics.h>\n"
+        if any(isinstance(node, nodes.Gain) for node in self.audioGraph.nodes):
+            self.code += "#include <math.h>\n"
         self.code += "\n"
 
         # self.code += "const float Divider = 1.0/1023.0;\n\n" #Konstante für die Umrechnung der Poti Werte wird nun pro Poti ermittelt 
@@ -41,29 +43,27 @@ class CodeGenerator:
             self.code+=node.getNodeInitCode()
         
         self.code += "/// Initialize Connections\n\n"
-         #initialize connections code
         for connection in self.audioGraph.connections:
-            self.code+=connection.getConnectionCode()
-
+            self.code += connection.getConnectionCode()
+        self.code += "\n"
 
         #setup
         self.code += "void setup() {\n"
+        self.code += f"  AudioMemory({self.audioGraph.getTotalAudioMemory()});\n"
         for node in self.audioGraph.nodes:
-             #toDo: Generate Code
-            self.code+=node.getNodeSetupCode()   
+            for line in node.getNodeSetupCode().splitlines(keepends=True):
+                self.code += "  " + line
         self.code += "}\n\n"
-
 
         #main loop
         self.code += "void loop() {\n"
-        # hier fehlt noch die Unterscheidung welcher Poti was ansteuert 
         for node in self.audioGraph.nodes:
             if node.hasPoti():
                 for poti in node.getPoti().values():
-                    self.code+=poti.getPotiLoopCode()
+                    self.code += "  " + poti.getPotiLoopCode()
             loopCode = node.getNodeLoopCode()
-            if loopCode:
-                self.code += loopCode
+            for line in loopCode.splitlines(keepends=True):
+                self.code += "  " + line
         self.code += "}\n"
         return self.code
 

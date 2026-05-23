@@ -20,7 +20,7 @@ class GraphMapper:
             node1 = node_id_map.get(connection.node1_id)
             node2 = node_id_map.get(connection.node2_id)
             if node1 and node2:
-                graph.addConnection(node1, node2)
+                graph.addConnection(node1, node2, connection.node1_channel, connection.node2_channel)
 
         graph.sortByConnections()
         return graph

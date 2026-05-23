@@ -46,11 +46,17 @@ export function buildGraphPayload(nodes: Node[], edges: Edge[]) {
       if (n.type === 'Reverb') return { ...base, type: 'Reverb', parameter: { RoomSize: Number(d.roomSize), Damping: Number(d.damping) }, Potis };
       if (n.type === 'NoiseGate') return { ...base, type: 'NoiseGate', parameter: { Threshold: Number(d.threshold), Attack: Number(d.attack), Release: Number(d.release), Hysteresis: Number(d.hysteresis) }, Potis };
       if (n.type === 'Compressor') return { ...base, type: 'Compressor', parameter: { Threshold: Number(d.threshold), Ratio: Number(d.ratio), Attack: Number(d.attack), Release: Number(d.release), Gain: Number(d.gain) }, Potis };
+      if (n.type === 'Mixer') return { ...base, type: 'Mixer', parameter: { Gain0: Number(d.gain0), Gain1: Number(d.gain1), Gain2: Number(d.gain2), Gain3: Number(d.gain3) } };
     }).filter(Boolean);
 
   const connections = edges
     .filter((e) => !potiEdgeIds.has(e.id))
-    .map((e, i) => ({ id: i, node1_id: e.source, node2_id: e.target }));
+    .map((e, i) => {
+      const node2_channel = e.targetHandle?.startsWith('MixerInput_')
+        ? parseInt(e.targetHandle.replace('MixerInput_', ''))
+        : 0;
+      return { id: i, node1_id: e.source, node1_channel: 0, node2_id: e.target, node2_channel };
+    });
 
   return { nodes: mappedNodes, connections };
 }

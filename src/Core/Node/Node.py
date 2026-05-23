@@ -16,7 +16,7 @@ class Poti:
         self.maxValue = maxValue
 
     def getPotiInitCode(self) -> str:
-        code = f"{self.id}_divider = 1.0/{self.maxValue};\n"
+        code = f"float {self.id}_divider = 1.0/{self.maxValue};\n"
         code += f"ResponsiveAnalogRead {self.id}({self.inputPin}, true);\n"
         return code
     
@@ -60,9 +60,12 @@ class Node:
         ##toDo: Implement TeenysAudio Code
         return f"{self.id}.begin();\n"
 
-    def getNodeLoopCode(self) -> str:   
+    def getNodeLoopCode(self) -> str:
         ##toDo: Implement TeenysAudio Code
         return f"{self.id}.update();\n"
+
+    def getAudioMemoryBlocks(self) -> int:
+        return 4
 
     def setParameter(self, parameter: float):
         self.parameter = parameter
