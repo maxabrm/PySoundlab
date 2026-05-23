@@ -138,13 +138,14 @@ class Reverb(node.Node):
     def getNodeInitCode(self):
         return f"{self.teensyAudioClass} {self.id};\n"
 
-    # toDo: Reverb für Multiple parameter anpassen
+
     def getNodeSetupCode(self):
        #Roomsize 0-1.0
         code = f"{self.id}.roomsize(0);\n"
         code += f"{self.id}.damping(0);\n"
         return code
-    # toDo: Reverb Loop Code für Multiple parameter anpassen
+
+
     def getNodeLoopCode(self):
         code = ''
         damp = self.parameter.get('Damping', 0)
@@ -173,23 +174,51 @@ class NoiseGate(node.Node):
         return f"AudioEffectDynamics {self.id};\n"
 
     def getNodeSetupCode(self):
-        threshold  = self.parameter.get('Threshold', -50.0) if self.parameter else -50.0
-        attack     = self.parameter.get('Attack', 0.03) if self.parameter else 0.03
-        release    = self.parameter.get('Release', 0.3) if self.parameter else 0.3
-        hysteresis = self.parameter.get('Hysteresis', 6.0) if self.parameter else 6.0
+        threshold  = self.parameter.get('Threshold', -50.0)
+        attack     = self.parameter.get('Attack', 0.03)
+        release    = self.parameter.get('Release', 0.3)
+        hysteresis = self.parameter.get('Hysteresis', 6.0)
         return f"{self.id}.gate({threshold}, {attack}, {release}, {hysteresis});\n"
 
     def getNodeLoopCode(self):
-        threshold  = self.parameter.get('Threshold', -50.0) if self.parameter else -50.0
-        attack     = self.parameter.get('Attack', 0.03) if self.parameter else 0.03
-        release    = self.parameter.get('Release', 0.3) if self.parameter else 0.3
-        hysteresis = self.parameter.get('Hysteresis', 6.0) if self.parameter else 6.0
+        threshold  = self.parameter.get('Threshold', -50.0)
+        attack     = self.parameter.get('Attack', 0.03)
+        release    = self.parameter.get('Release', 0.3)
+        hysteresis = self.parameter.get('Hysteresis', 6.0)
         if self.hasPoti() and self.Potis.get('Threshold'):
             poti = self.Potis.get('Threshold')
             return f"{self.id}.gate(({poti.id}.getValue() * {poti.id}_divider * 110.0) - 110.0, {attack}, {release}, {hysteresis});\n"
         else:
             return f"{self.id}.gate({threshold}, {attack}, {release}, {hysteresis});\n"
 
-# Next up: Compressor, Mixer (Parralele Node Stränge nötig), PitchShifter, Chorus, Flanger
 
+# hier nochmal gucken welche Paramter per Poti steuerbar sein sollten 
+class Compressor(node.Node):
 
+    def __init__(self, id: str, parameter: Optional[dict], Poti: Optional[dict]) -> None:
+        super().__init__(id, "AudioEffectDynamics", parameter, "Compressor", Poti)
+
+    def getNodeInitCode(self):
+        return f"AudioEffectDynamics {self.id};\n"
+
+    def getNodeSetupCode(self):
+        threshold  = self.parameter.get('Threshold', -20.0)
+        attack     = self.parameter.get('Attack', 0.01)
+        release    = self.parameter.get('Release', 0.1)
+        ratio = self.parameter.get('Ratio', 4.0)
+        gain = self.parameter.get('Gain', 6.0)
+        return f"{self.id}.compress({threshold}, {ratio}, {attack}, {release}, {gain});\n"
+
+    def getNodeLoopCode(self):
+        threshold  = self.parameter.get('Threshold', -20.0)
+        attack     = self.parameter.get('Attack', 0.01)
+        release    = self.parameter.get('Release', 0.1)
+        ratio = self.parameter.get('Ratio', 4.0)
+        gain = self.parameter.get('Gain', 6.0)
+        if self.hasPoti() and self.Potis.get('Threshold'):
+            poti = self.Potis.get('Threshold')
+            return f"{self.id}.compress(({poti.id}.getValue() * {poti.id}_divider * 110.0) - 110.0, {ratio}, {attack}, {release}, {gain});\n"
+        else:
+            return f"{self.id}.compress({threshold}, {ratio}, {attack}, {release}, {gain});\n"
+
+# Next up: Mixer (Parralele Node Stränge nötig), PitchShifter, Chorus, Flanger

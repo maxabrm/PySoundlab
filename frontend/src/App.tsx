@@ -10,6 +10,7 @@ import FilterNode from './Nodes/FilterNode';
 import GainNode from './Nodes/GainNode';
 import ReverbNode from './Nodes/ReverbNode';
 import NoiseGateNode from './Nodes/NoiseGateNode';
+import CompressorNode from './Nodes/CompressorNode';
 import { useState }  from 'react';
 import { buildGraphPayload } from './utils/buildGraphPayload';
 
@@ -22,6 +23,7 @@ const nodeTypes = {
   Gain: GainNode,
   Reverb: ReverbNode,
   NoiseGate: NoiseGateNode,
+  Compressor: CompressorNode,
 };
 
 export default function App() {
@@ -84,6 +86,7 @@ export default function App() {
     Reverb:      { roomSize: 0.5, damping: 0.5 },
     Delay:       { delayTime: 100, maxDelayTime: 500 },
     NoiseGate:   { threshold: -50, attack: 0.03, release: 0.3, hysteresis: 6.0 },
+    Compressor:  { threshold: -20, ratio: 4.0, attack: 0.01, release: 0.1, gain: 6.0 },
   };
 
   function addNode(type: string) {
@@ -119,6 +122,7 @@ export default function App() {
         <button onClick={() => addNode('Gain')}>+ Gain</button>
         <button onClick={() => addNode('Reverb')}>+ Reverb</button>
         <button onClick={() => addNode('NoiseGate')}>+ Noise Gate</button>
+        <button onClick={() => addNode('Compressor')}>+ Compressor</button>
       </div>
 
       <div className="canvas">

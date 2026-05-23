@@ -1,1 +1,1 @@
-from . import AudioInput, AudioOutput, Gain, Filter, Delay, Reverb, NoiseGate
+from . import AudioInput, AudioOutput, Gain, Filter, Delay, Reverb, NoiseGate, Compressor
