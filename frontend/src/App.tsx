@@ -80,16 +80,60 @@ export default function App() {
     },
   };
 
+  type ParamMeta = { min?: number; max?: number; step?: number; tooltip: string };
+  const paramConfig: Record<string, Record<string, ParamMeta>> = {
+    AudioInput:  { lineInLevel: { min: 0,     max: 15,    step: 1,    tooltip: '0–15 (0 = 3.12 V p-p, 15 = 0.24 V p-p)' } },
+    AudioOutput: { volume:      { min: 0.0,   max: 1.0,   step: 0.01, tooltip: '0.0–1.0, empfohlen ≤ 0.8 (sonst Clipping)' } },
+    Poti:        {
+      resistance: { min: 0,    tooltip: 'Widerstand in Ω' },
+      maxValue:   { min: 1, max: 4095, step: 1, tooltip: '1023 = 10-bit · 4095 = 12-bit ADC' },
+    },
+    Filter: {
+      frequency: { min: 20,  max: 8823, step: 1,    tooltip: '20–8823 Hz bei 44.1 kHz (wird geclampt)' },
+      resonance: { min: 0.7, max: 5.0,  step: 0.01, tooltip: '0.7–5.0 · > 0.707 boosted near cutoff' },
+    },
+    Gain: {
+      gain: { min: 0.1, max: 10.0, step: 0.1, tooltip: 'Softclip-Stärke, typisch 1.0–10.0' },
+    },
+    Reverb: {
+      roomSize: { min: 0.0, max: 1.0, step: 0.01, tooltip: '0.0–1.0 (0 = kleiner Raum, 1 = groß)' },
+      damping:  { min: 0.0, max: 1.0, step: 0.01, tooltip: '0.0–1.0' },
+    },
+    Delay: {
+      delayTime:    { min: 0, max: 4000, step: 1, tooltip: '0–4000 ms (Teensy 4.x)' },
+      maxDelayTime: { min: 0, max: 4000, step: 1, tooltip: '0–4000 ms · muss ≥ delayTime sein' },
+    },
+    NoiseGate: {
+      threshold:  { min: -110.0, max: 0.0, step: 0.1,  tooltip: '-110–0 dBFS' },
+      attack:     { min: 0.03,   max: 4.0, step: 0.01,  tooltip: '0.03–4.0 s' },
+      release:    { min: 0.03,   max: 4.0, step: 0.01,  tooltip: '0.03–4.0 s' },
+      hysteresis: { min: 0.0,    max: 6.0, step: 0.1,   tooltip: '0.0–6.0 dB' },
+    },
+    Compressor: {
+      threshold: { min: -110.0, max: 0.0,  step: 0.1,  tooltip: '-110–0 dBFS' },
+      ratio:     { min: 1.0,    max: 60.0, step: 0.1,  tooltip: '1.0–60.0 (x:1)' },
+      attack:    { min: 0.03,   max: 4.0,  step: 0.01, tooltip: '0.03–4.0 s' },
+      release:   { min: 0.03,   max: 4.0,  step: 0.01, tooltip: '0.03–4.0 s' },
+      gain:      { min: -12.0,  max: 24.0, step: 0.1,  tooltip: '-12–24 dBFS (Makeup Gain)' },
+    },
+    Mixer: {
+      gain0: { min: -32767, max: 32767, step: 0.01, tooltip: 'Kanal 0 · typisch 0.0–1.0' },
+      gain1: { min: -32767, max: 32767, step: 0.01, tooltip: 'Kanal 1 · typisch 0.0–1.0' },
+      gain2: { min: -32767, max: 32767, step: 0.01, tooltip: 'Kanal 2 · typisch 0.0–1.0' },
+      gain3: { min: -32767, max: 32767, step: 0.01, tooltip: 'Kanal 3 · typisch 0.0–1.0' },
+    },
+  };
+
   const defaultData: Record<string, Record<string, unknown>> = {
     AudioInput:  { inputPin: 'A0', lineInLevel: 10, inputSelect: 'AUDIO_INPUT_LINEIN' },
     AudioOutput: { outputPin: 'A1', volume: 0.8 },
     Poti:        { inputPin: 'A0', resistance: 10000, maxValue: 1023 },
-    Filter:      { frequency: 1000, resonance: 0.5 },
+    Filter:      { frequency: 1000, resonance: 0.7 },
     Gain:        { gain: 1.0 },
-    Reverb:      { roomSize: 0.5, damping: 0.5 },
+    Reverb:      { roomSize: 0.3, damping: 0.5 },
     Delay:       { delayTime: 100, maxDelayTime: 500 },
-    NoiseGate:   { threshold: -50, attack: 0.03, release: 0.3, hysteresis: 6.0 },
-    Compressor:  { threshold: -20, ratio: 4.0, attack: 0.01, release: 0.1, gain: 6.0 },
+    NoiseGate:   { threshold: -60, attack: 0.03, release: 0.3, hysteresis: 3.0 },
+    Compressor:  { threshold: -20, ratio: 2.0, attack: 0.03, release: 0.1, gain: 0.0 },
     Mixer:       { gain0: 1.0, gain1: 1.0, gain2: 1.0, gain3: 1.0 },
   };
 
@@ -150,9 +194,25 @@ export default function App() {
               <p className="node-editor__type">{selectedNode.type}</p>
               {Object.entries(selectedNode.data).map(([key, value]) => {
                 const options = selectInputs[selectedNode.type!]?.[key];
+                const meta    = paramConfig[selectedNode.type!]?.[key];
+                const numVal    = Number(value);
+                const isInvalid = !isNaN(numVal) && (() => {
+                  if (meta?.min !== undefined && numVal < meta.min) return true;
+                  if (meta?.max !== undefined && numVal > meta.max) return true;
+                  if (key === 'maxDelayTime') {
+                    const delayTime = Number(selectedNode.data.delayTime ?? 0);
+                    if (numVal < delayTime) return true;
+                  }
+                  return false;
+                })();
                 return (
                   <div key={key} className="node-editor__field">
-                    <label className="node-editor__label">{key}</label>
+                    <label className="node-editor__label">
+                      {key}
+                      {meta?.tooltip && (
+                        <span className="node-editor__tooltip-anchor">ⓘ</span>
+                      )}
+                    </label>
                     {options ? (
                       <select
                         className="node-editor__input"
@@ -165,11 +225,17 @@ export default function App() {
                       </select>
                     ) : (
                       <input
-                        className="node-editor__input"
-                        type={typeof value === 'number' ? 'number' : 'text'}
+                        className={`node-editor__input${isInvalid ? ' node-editor__input--invalid' : ''}`}
+                        type={typeof value === 'number' || meta ? 'number' : 'text'}
+                        min={meta?.min}
+                        max={meta?.max}
+                        step={meta?.step}
                         value={value as string}
                         onChange={(e) => updateNodeData(key, e.target.value)}
                       />
+                    )}
+                    {meta?.tooltip && (
+                      <span className="node-editor__tooltip-text">{meta.tooltip}</span>
                     )}
                   </div>
                 );
