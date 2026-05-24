@@ -12,6 +12,7 @@ import ReverbNode from './Nodes/ReverbNode';
 import NoiseGateNode from './Nodes/NoiseGateNode';
 import CompressorNode from './Nodes/CompressorNode';
 import MixerNode from './Nodes/MixerNode';
+import BoardDetector from './components/BoardDetector';
 import { useState }  from 'react';
 import { buildGraphPayload } from './utils/buildGraphPayload';
 
@@ -127,6 +128,7 @@ export default function App() {
         <button onClick={() => addNode('NoiseGate')}>+ Noise Gate</button>
         <button onClick={() => addNode('Compressor')}>+ Compressor</button>
         <button onClick={() => addNode('Mixer')}>+ Mixer</button>
+        <BoardDetector />
       </div>
 
       <div className="canvas">

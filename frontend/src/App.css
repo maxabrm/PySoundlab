@@ -204,3 +204,63 @@ button:hover {
   color: #f59e0b;
   font-size: 10px;
 }
+
+.board-detector {
+  margin-top: 8px;
+  border-top: 1px solid #2a2a2a;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.board-detector__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #aaa;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.board-detector__header button {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.board-detector__header button:hover {
+  color: #fff;
+}
+
+.board-detector__hint {
+  color: #555;
+  font-size: 11px;
+  margin: 0;
+}
+
+.board-detector__board {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 8px;
+  background: #252525;
+  border-radius: 4px;
+}
+
+.board-detector__name {
+  color: #e2e8f0;
+  font-size: 11px;
+}
+
+.board-detector__port {
+  color: #555;
+  font-size: 10px;
+  font-family: monospace;
+}
