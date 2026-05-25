@@ -90,10 +90,10 @@ class Filter(node.Node):
         code = ""
         if self.hasPoti() and self.Potis.get('Frequency'):
             poit = self.Potis.get('Frequency')
-            code += f"{self.id}.frequency(({poit.id}.getValue()*{poit.id}_divider));\n"
+            code += f"{self.id}.frequency(20.0 + ({poit.id}.getValue() * {poit.id}_divider) * 8803.0);\n"  # 20–8823 Hz
         if self.hasPoti() and self.Potis.get('Resonance'):
             poit = self.Potis.get('Resonance')
-            code += f"{self.id}.resonance(({poit.id}.getValue()*{poit.id}_divider));\n"
+            code += f"{self.id}.resonance(0.7 + ({poit.id}.getValue() * {poit.id}_divider) * 4.3);\n"  # 0.7–5.0
         return code
 
 class Delay(node.Node):

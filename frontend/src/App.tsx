@@ -89,28 +89,28 @@ export default function App() {
       maxValue:   { min: 1, max: 4095, step: 1, tooltip: '1023 = 10-bit · 4095 = 12-bit ADC' },
     },
     Filter: {
-      frequency: { min: 20,  max: 8823, step: 1,    tooltip: '20–8823 Hz bei 44.1 kHz (wird geclampt)' },
-      resonance: { min: 0.7, max: 5.0,  step: 0.01, tooltip: '0.7–5.0 · > 0.707 boosted near cutoff' },
+      frequency: { min: 20,  max: 8823, step: 1,    tooltip: '20–8823 Hz bei 44.1 kHz (wird geclampt) Poti überschreibt den Wert' },
+      resonance: { min: 0.7, max: 5.0,  step: 0.01, tooltip: '0.7–5.0 · > 0.707 boosted near cutoff Poti überschreibt den Wert' },
     },
     Gain: {
       gain: { min: 0.1, max: 10.0, step: 0.1, tooltip: 'Softclip-Stärke, typisch 1.0–10.0' },
     },
     Reverb: {
-      roomSize: { min: 0.0, max: 1.0, step: 0.01, tooltip: '0.0–1.0 (0 = kleiner Raum, 1 = groß)' },
-      damping:  { min: 0.0, max: 1.0, step: 0.01, tooltip: '0.0–1.0' },
+      roomSize: { min: 0.0, max: 1.0, step: 0.01, tooltip: '0.0–1.0 (0 = kleiner Raum, 1 = groß) Poti überschreibt den Wert' },
+      damping:  { min: 0.0, max: 1.0, step: 0.01, tooltip: '0.0–1.0 Poti überschreibt den Wert' },
     },
     Delay: {
-      delayTime:    { min: 0, max: 4000, step: 1, tooltip: '0–4000 ms (Teensy 4.x)' },
+      delayTime:    { min: 0, max: 4000, step: 1, tooltip: '0–4000 ms (Teensy 4.x) Poti überschreibt den Wert' },
       maxDelayTime: { min: 0, max: 4000, step: 1, tooltip: '0–4000 ms · muss ≥ delayTime sein' },
     },
     NoiseGate: {
-      threshold:  { min: -110.0, max: 0.0, step: 0.1,  tooltip: '-110–0 dBFS' },
+      threshold:  { min: -110.0, max: 0.0, step: 0.1,  tooltip: '-110–0 dBFS, Poti überschreibt den Wert' },
       attack:     { min: 0.03,   max: 4.0, step: 0.01,  tooltip: '0.03–4.0 s' },
       release:    { min: 0.03,   max: 4.0, step: 0.01,  tooltip: '0.03–4.0 s' },
       hysteresis: { min: 0.0,    max: 6.0, step: 0.1,   tooltip: '0.0–6.0 dB' },
     },
     Compressor: {
-      threshold: { min: -110.0, max: 0.0,  step: 0.1,  tooltip: '-110–0 dBFS' },
+      threshold: { min: -110.0, max: 0.0,  step: 0.1,  tooltip: '-110–0 dBFS, Poti überschreibt den Wert' },
       ratio:     { min: 1.0,    max: 60.0, step: 0.1,  tooltip: '1.0–60.0 (x:1)' },
       attack:    { min: 0.03,   max: 4.0,  step: 0.01, tooltip: '0.03–4.0 s' },
       release:   { min: 0.03,   max: 4.0,  step: 0.01, tooltip: '0.03–4.0 s' },

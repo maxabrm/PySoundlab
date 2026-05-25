@@ -86,6 +86,12 @@ class Graph:
     
     def getTotalAudioMemory(self) -> int:
         return max(sum(node.getAudioMemoryBlocks() for node in self.nodes), 12)
+    
+    #Mal prüfen ob man den Graph den Typ mitgeben kann über das Ausgewählte Board wenn der Loader implementiert its
+    #Erstmal nur Teensy 4.0 
+    def validateAudioMemory(self) -> bool:
+        total_memory = self.getTotalAudioMemory()
+        return total_memory <= 400 # Scwellwert für Teensy 4.0 nachdem es zu Problemen kommen könnte
 
     def sortByConnections(self):
         from collections import deque
