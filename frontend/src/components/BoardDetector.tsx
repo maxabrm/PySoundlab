@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-interface Board {
+export interface Board {
   port: string;
   name: string;
   fqbn: string;
@@ -12,7 +12,12 @@ interface BoardsResponse {
   error?: string;
 }
 
-export default function BoardDetector() {
+interface BoardDetectorProps {
+  selectedBoard: Board | null;
+  onSelectBoard: (board: Board) => void;
+}
+
+export default function BoardDetector({ selectedBoard, onSelectBoard }: BoardDetectorProps) {
   const [boards, setBoards] = useState<Board[]>([]);
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [cliMissing, setCliMissing] = useState(false);
@@ -55,7 +60,13 @@ export default function BoardDetector() {
       )}
 
       {boards.map((board, i) => (
-        <div key={i} className="board-detector__board">
+        <div
+          key={i}
+          className={`board-detector__board${
+            selectedBoard?.port === board.port ? ' board-detector__board--selected' : ''
+          }`}
+          onClick={() => onSelectBoard(board)}
+        >
           <span className="board-detector__name">{board.name}</span>
           <span className="board-detector__port">{board.port}</span>
         </div>

@@ -1,12 +1,23 @@
 import subprocess
 import json
+import tempfile
+from pathlib import Path
 from fastapi import APIRouter
+from pydantic import BaseModel
 import Models.GraphModel as graph
 from Core.Mapper.GraphMapper import GraphMapper
 import Models.NodeModel as node
 from Core.CodeGen.Generator import CodeGenerator
 
 router = APIRouter()
+
+SKETCH_NAME = "pysoundlab_sketch"
+
+
+class UploadRequest(BaseModel):
+    code: str
+    port: str
+    fqbn: str
 
 @router.get("/boards")
 def list_boards():
@@ -61,5 +72,46 @@ def generate_code(graph: graph.GraphModel):
     code_generator = CodeGenerator(mapped_graph)
     code = code_generator.generate_code(mapped_graph)
     return {"code": code}
+
+
+@router.post("/upload")
+def upload_code(upload: UploadRequest):
+    if not upload.port or not upload.fqbn:
+        return {"success": False, "stage": "validation", "output": "Port und FQBN werden benötigt."}
+    if not upload.code.strip():
+        return {"success": False, "stage": "validation", "output": "Es liegt kein generierter Code vor."}
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        sketch_dir = Path(tmp_dir) / SKETCH_NAME
+        sketch_dir.mkdir()
+        (sketch_dir / f"{SKETCH_NAME}.ino").write_text(upload.code, encoding="utf-8")
+
+        try:
+            compile_result = subprocess.run(
+                ["arduino-cli", "compile", "--fqbn", upload.fqbn, str(sketch_dir)],
+                capture_output=True, text=True, timeout=120
+            )
+        except FileNotFoundError:
+            return {"success": False, "stage": "compile", "output": "arduino-cli wurde nicht gefunden."}
+        except subprocess.TimeoutExpired:
+            return {"success": False, "stage": "compile", "output": "Timeout beim Kompilieren."}
+
+        if compile_result.returncode != 0:
+            return {"success": False, "stage": "compile", "output": compile_result.stdout + compile_result.stderr}
+
+        try:
+            upload_result = subprocess.run(
+                ["arduino-cli", "upload", "-p", upload.port, "--fqbn", upload.fqbn, str(sketch_dir)],
+                capture_output=True, text=True, timeout=60
+            )
+        except FileNotFoundError:
+            return {"success": False, "stage": "upload", "output": "arduino-cli wurde nicht gefunden."}
+        except subprocess.TimeoutExpired:
+            return {"success": False, "stage": "upload", "output": "Timeout beim Hochladen."}
+
+        if upload_result.returncode != 0:
+            return {"success": False, "stage": "upload", "output": upload_result.stdout + upload_result.stderr}
+
+        return {"success": True, "stage": "upload", "output": upload_result.stdout}
 
 
