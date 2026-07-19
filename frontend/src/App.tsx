@@ -13,6 +13,7 @@ import NoiseGateNode from './Nodes/NoiseGateNode';
 import CompressorNode from './Nodes/CompressorNode';
 import MixerNode from './Nodes/MixerNode';
 import BoardDetector from './components/BoardDetector';
+import type { Board } from './components/BoardDetector';
 import { useState }  from 'react';
 import { buildGraphPayload } from './utils/buildGraphPayload';
 
@@ -36,12 +37,38 @@ export default function App() {
   const [nodeCounters, setNodeCounters] = useState<Record<string, number>>({});
   const [generatedCode, setGeneratedCode] = useState('');
   const [copied, setCopied] = useState(false);
+  const [selectedBoard, setSelectedBoard] = useState<Board | null>(null);
+  const [uploadStatus, setUploadStatus] = useState<'idle' | 'uploading' | 'success' | 'error'>('idle');
+  const [uploadOutput, setUploadOutput] = useState('');
 
   function copyCode() {
     if (!generatedCode) return;
     navigator.clipboard.writeText(generatedCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function uploadCode() {
+    if (!generatedCode || !selectedBoard) return;
+    setUploadStatus('uploading');
+    setUploadOutput('');
+    try {
+      const res = await fetch('http://localhost:8000/graph/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: generatedCode,
+          port: selectedBoard.port,
+          fqbn: selectedBoard.fqbn,
+        }),
+      });
+      const data = await res.json();
+      setUploadStatus(data.success ? 'success' : 'error');
+      setUploadOutput(data.output ?? '');
+    } catch (e) {
+      setUploadStatus('error');
+      setUploadOutput(`Verbindungsfehler: ${e}`);
+    }
   }
 
   async function generateCode() {
@@ -172,7 +199,7 @@ export default function App() {
         <button onClick={() => addNode('NoiseGate')}>+ Noise Gate</button>
         <button onClick={() => addNode('Compressor')}>+ Compressor</button>
         <button onClick={() => addNode('Mixer')}>+ Mixer</button>
-        <BoardDetector />
+        <BoardDetector selectedBoard={selectedBoard} onSelectBoard={setSelectedBoard} />
       </div>
 
       <div className="canvas">
@@ -249,6 +276,21 @@ export default function App() {
         <div className="code-panel">
           <h3 className="panel-title">Code</h3>
           <button onClick={generateCode}>Code generieren</button>
+          <button
+            onClick={uploadCode}
+            disabled={!generatedCode || !selectedBoard || uploadStatus === 'uploading'}
+            title={!selectedBoard ? 'Zuerst ein Board auswählen' : undefined}
+          >
+            {uploadStatus === 'uploading'
+              ? 'Wird hochgeladen...'
+              : `Auf ${selectedBoard ? selectedBoard.name : 'Gerät'} hochladen`}
+          </button>
+          {uploadStatus === 'success' && (
+            <p className="upload-status upload-status--success">Upload erfolgreich!</p>
+          )}
+          {uploadStatus === 'error' && (
+            <p className="upload-status upload-status--error">Upload fehlgeschlagen: {uploadOutput}</p>
+          )}
           <div className="code-display-wrapper">
             <button className="copy-btn" onClick={copyCode}>
               {copied ? '✓' : '⧉'}

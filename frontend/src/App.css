@@ -160,6 +160,20 @@ button:hover {
   align-self: flex-start;
 }
 
+.upload-status {
+  font-size: 11px;
+  margin: -4px 0 8px 0;
+  word-break: break-word;
+}
+
+.upload-status--success {
+  color: #4ade80;
+}
+
+.upload-status--error {
+  color: #f87171;
+}
+
 /* Nodes */
 .node {
   background: #1c1c1c;
@@ -252,6 +266,17 @@ button:hover {
   padding: 5px 8px;
   background: #252525;
   border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.board-detector__board:hover {
+  background: #2d2d2d;
+}
+
+.board-detector__board--selected {
+  border-color: var(--accent);
+  background: #2d2a1f;
 }
 
 .board-detector__name {
